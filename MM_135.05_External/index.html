@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MM 135.05 Machinery Pass Separation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf7f1;
+    --panel:#ffffff;
+    --ink:#2b2824;
+    --ink-soft:#716a60;
+    --rule:#e4ddd0;
+    --accent:#a8632c;
+    --accent-soft:#f2e3d2;
+    --pin:#c9742f;
+    --pin-feature:#5b6e4f;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    font-size:16px;
+    line-height:1.55;
+  }
+  h1,h2,h3{
+    font-family:'Inter',system-ui,sans-serif;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    margin:0 0 .5em;
+    text-wrap:balance;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px;}
+  a{color:var(--accent);}
+
+  /* Header */
+  header.hero{padding:56px 0 0;}
+  .mm-label{
+    font-size:13px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .mm-number{
+    font-family:'Inter',system-ui,sans-serif;
+    font-size:clamp(40px,7vw,64px);
+    font-weight:700;
+    line-height:1;
+    margin:0;
+  }
+  .mm-type{
+    font-size:17px;
+    color:var(--ink-soft);
+    margin-top:8px;
+  }
+  .cover-wrap{margin:32px 0 0;}
+  .cover-wrap img{
+    object-position:center 44%;
+    width:100%;
+    height:clamp(280px,52vw,560px);
+    object-fit:cover;
+    display:block;
+    border-radius:4px;
+  }
+  .cover-extra{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    margin-top:12px;
+  }
+  .cover-extra img{
+    height:280px;
+    width:auto;
+    max-width:100%;
+    flex:0 0 auto;
+    display:block;
+    border-radius:4px;
+    cursor:pointer;
+  }
+  @media(max-width:640px){
+    .cover-extra{flex-wrap:wrap;}
+    .cover-extra img{height:180px;}
+  }
+
+  section{padding:56px 0;border-top:1px solid var(--rule);}
+  section:first-of-type{border-top:none;}
+  #existing-sections{border-top:none;padding-top:0;}
+  section h2{font-size:26px;}
+
+  /* Fact sheet */
+  .factgrid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:28px 36px;
+    margin-top:28px;
+  }
+  .fact-block h3{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .fact-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--rule);font-size:14.5px;}
+  .fact-row:last-child{border-bottom:none;}
+  .fact-row .k{color:var(--ink-soft);}
+  .fact-row .v{text-align:right;font-weight:500;}
+  .fact-row .v a{color:var(--accent);text-decoration:none;}
+  .fact-row .v a:hover{text-decoration:underline;}
+  .desc{
+    margin:28px 0 0;
+    padding:16px 20px;
+    background:transparent;
+    border:1px dashed var(--rule);
+    border-radius:4px;
+    font-size:14px;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+  .stip-note{
+    margin-top:28px;
+  }
+  .stip-note h3{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .stip-card{
+    background:var(--panel);
+    border:1px solid var(--rule);
+    border-radius:6px;
+    padding:18px 20px;
+  }
+
+  /* Zoom box */
+  .maptools{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  .maptabs{display:flex;gap:8px;flex-wrap:wrap;}
+  .mtab.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .mtab.on:hover{color:#fff;}
+  .zoombtn{
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    font-weight:500;
+    color:var(--ink);
+    background:var(--panel);
+    border:1px solid var(--rule);
+    border-radius:20px;
+    padding:8px 16px;
+    cursor:pointer;
+  }
+  .zoombtn:hover{border-color:var(--accent);color:var(--accent);}
+  .zbox{
+    position:relative;
+    overflow:hidden;
+    border-radius:6px;
+    border:1px solid var(--rule);
+    background:#000;
+  }
+  .zbox img{display:block;width:100%;height:auto;transition:transform .5s ease;}
+  .zbox.zoomed img{transform:translate(var(--tx,0%),var(--ty,0%)) scale(var(--zs,2.5));transform-origin:var(--ox,50%) var(--oy,50%);}
+
+  .tablewrap{overflow-x:auto;}
+  table.summary{width:100%;border-collapse:collapse;margin-top:22px;font-size:14.5px;}
+  table.summary th,table.summary td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);}
+  table.summary th{color:var(--ink-soft);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;}
+  table.summary tr:last-child td{border-bottom:none;}
+  .tbl-title{font-size:17px;font-weight:600;margin:40px 0 4px;}
+  .tbl-note{font-size:13px;color:var(--ink-soft);margin:0;}
+  table.summary tr.total td{font-weight:600;}
+  table.summary td.num,table.summary th.num{text-align:right;}
+
+  /* Site map + pins */
+  .sitebox{position:relative;border-radius:6px;overflow:hidden;border:1px solid var(--rule);}
+  .sitebox img{display:block;width:100%;height:auto;}
+  .pin{
+    position:absolute;
+    width:1px;height:1px;
+    cursor:pointer;
+  }
+  .pin::before{
+    /* direction arrow: points the way the photo was taken, rotated by --dir (compass degrees, north-up) */
+    content:'';
+    position:absolute;
+    left:0;top:0;
+    width:0;height:0;
+    border-left:6px solid transparent;
+    border-right:6px solid transparent;
+    border-bottom:15px solid var(--c);
+    transform-origin:50% 100%;
+    transform:translate(-50%,-100%) rotate(var(--dir,0deg));
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));
+  }
+  .pin::after{
+    /* base dot: the camera's GPS point */
+    content:'';
+    position:absolute;
+    left:0;top:0;
+    width:9px;height:9px;
+    margin:-4.5px 0 0 -4.5px;
+    border-radius:50%;
+    background:var(--c);
+    border:2px solid #fff;
+    box-shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+  .pin.site{--c:var(--pin);}
+  .pin.feature{--c:var(--pin-feature);margin-left:calc(sin(var(--dir,0deg)) * -30px);margin-top:calc(cos(var(--dir,0deg)) * 30px);}
+  .legend-row{display:flex;gap:22px;margin-top:14px;font-size:13px;color:var(--ink-soft);flex-wrap:wrap;}
+  .legend-row span{display:inline-flex;align-items:center;gap:7px;}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+  .dot.site{background:var(--pin);}
+  .dot.feature{background:var(--pin-feature);}
+
+  /* Trail cam grid */
+  .camgrid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:18px;
+    margin-top:28px;
+  }
+  .camgrid figure{margin:0;}
+  .camgrid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block;cursor:pointer;}
+  .camgrid figcaption{margin-top:8px;font-size:13px;color:var(--ink-soft);}
+
+  .sectiongrid{
+    display:flex;
+    flex-direction:row;
+    align-items:flex-start;
+    gap:24px;
+    margin-top:28px;
+  }
+  .sectiongrid figure{margin:0;min-width:0;}
+  .sectiongrid figure.sec-road{flex:153 0 0;}
+  .sectiongrid figure.sec-bridge{flex:234 0 0;}
+  .sectiongrid img{
+    width:100%;
+    height:auto;
+    display:block;
+    border:1px solid var(--rule);
+    border-radius:6px;
+    background:#fff;
+  }
+  .sectiongrid figcaption{margin-top:8px;font-size:13px;color:var(--ink-soft);}
+
+  .placeholder-frame{
+    margin-top:28px;
+    border:1px dashed var(--rule);
+    border-radius:6px;
+    min-height:220px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--ink-soft);
+    font-size:14.5px;
+    background:var(--panel);
+  }
+  p.flag{
+    margin-top:14px;
+    font-size:14px;
+    color:var(--ink);
+  }
+  p.flag b{font-weight:600;}
+
+  /* Draft recommendations */
+  .reclist{display:grid;grid-template-columns:1fr 1fr;gap:36px 40px;margin-top:8px;}
+  #draft-recommendations{background:#fff;color:var(--ink);}
+  .rec{border-top:1px solid var(--rule);padding-top:14px;display:flex;flex-direction:column;}
+  .rec h3{font-size:17px;margin:0 0 4px;}
+  .rec h3 span{margin-right:8px;}
+  .rec p{margin:0 0 14px;font-size:15px;}
+  .rec .recimg{width:100%;height:200px;object-fit:contain;object-position:left center;cursor:pointer;display:block;margin-top:auto;}
+  .rec .recimg.sub1a{padding:26px 0;}
+  .rec .recimg.strat{margin-top:14px;}
+  .logos{background:#fff;padding:8px 0 56px;}
+  .logos .wrap{display:flex;align-items:center;gap:36px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:32px;}
+  .logos img{display:block;height:24px;width:auto;}
+  .logos img.l-wmi{height:30px;}
+  .hero .wrap{position:relative;}
+  .draft-stamp{position:absolute;top:-30px;right:24px;font-size:14px;color:#c62828;text-transform:uppercase;}
+  /* Lightbox */
+  .lightbox{
+    position:fixed;inset:0;background:rgba(20,17,13,.92);
+    display:none;align-items:center;justify-content:center;
+    z-index:50;padding:32px;flex-direction:column;
+  }
+  .lightbox.open{display:flex;}
+  .lightbox img{max-width:92vw;max-height:80vh;border-radius:4px;}
+  .lightbox .cap{color:#f2ece1;margin-top:14px;font-size:14px;}
+  .lightbox .close{position:absolute;top:22px;right:28px;color:#f2ece1;font-size:28px;cursor:pointer;background:none;border:none;line-height:1;}
+
+  footer{padding:40px 0 64px;font-size:12.5px;color:var(--ink-soft);}
+
+  @media(max-width:640px){
+    .fact-row .v{text-align:right;}
+    section{padding:40px 0;}
+    .reclist{grid-template-columns:1fr;}
+    .sectiongrid{flex-direction:column;}
+    .sectiongrid figure.sec-road,.sectiongrid figure.sec-bridge{flex:0 0 auto;width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="draft-stamp">Draft</div>
+    <div class="mm-label">Mile Marker</div>
+    <h1 class="mm-number">135.05</h1>
+    <div class="mm-type">Machinery Pass &middot; Bridge</div>
+    <div class="cover-wrap">
+      <img src="img/cover-header.jpg" alt="Cover photo of the MM 135.05 machinery pass underpass">
+    </div>
+  </div>
+</header>
+
+<section id="fact-sheet">
+  <div class="wrap">
+    <h2>Fact sheet</h2>
+    <div class="factgrid">
+      <div class="fact-block">
+        <h3>Structure</h3>
+        <div class="fact-row"><span class="k">Name</span><span class="v">Machinery Pass Separation</span></div>
+        <div class="fact-row"><span class="k">Type (by function)</span><span class="v">Machinery Pass</span></div>
+        <div class="fact-row"><span class="k">Type (by design)</span><span class="v">Bridge</span></div>
+        <div class="fact-row"><span class="k">Structure design</span><span class="v">01 Slab</span></div>
+        <div class="fact-row"><span class="k">Year built</span><span class="v">1962</span></div>
+        <div class="fact-row"><span class="k">Condition</span><span class="v">Fair</span></div>
+        <div class="fact-row"><span class="k">County</span><span class="v">Sweetwater</span></div>
+        <div class="fact-row"><span class="k">Study region</span><span class="v">Red Desert</span></div>
+        <div class="fact-row"><span class="k">Location</span><span class="v"><a href="https://maps.app.goo.gl/q1B3EqgwcM7rHPWi7" target="_blank" rel="noopener">View on Google Maps</a></span></div>
+      </div>
+      <div class="fact-block">
+        <h3>Jurisdiction &amp; ownership</h3>
+        <div class="fact-row"><span class="k">WYDOT District</span><span class="v">3</span></div>
+        <div class="fact-row"><span class="k">WYDOT State-owned bridge</span><span class="v">Yes</span></div>
+        <div class="fact-row"><span class="k">Owner, north side</span><span class="v">Wildcat Coal LLC</span></div>
+        <div class="fact-row"><span class="k">Owner, south side</span><span class="v">Wildcat Coal LLC</span></div>
+        <div class="fact-row"><span class="k">BLM Field Office</span><span class="v">Not recorded</span></div>
+        <div class="fact-row"><span class="k">BLM Allotment</span><span class="v">Rock Springs (WY13018)</span></div>
+        <div class="fact-row"><span class="k">WFGD District, north</span><span class="v">Green River</span></div>
+        <div class="fact-row"><span class="k">WFGD District, south</span><span class="v">Green River</span></div>
+        <div class="fact-row"><span class="k">Biologist, north</span><span class="v">Patrick Burke</span></div>
+        <div class="fact-row"><span class="k">Biologist, south</span><span class="v">Patrick Burke</span></div>
+      </div>
+      <div class="fact-block">
+        <h3>Livestock use</h3>
+        <div class="fact-row"><span class="k">May use for domestic sheep or goat grazing (BLM)</span><span class="v">Yes</span></div>
+      </div>
+    </div>
+
+    <div class="stip-note">
+      <h3>WYDOT STIP</h3>
+      <div class="stip-card">
+        <div class="fact-row"><span class="k">Listed in STIP 2026 to 31</span><span class="v">No</span></div>
+        <div class="fact-row"><span class="k">Project number</span><span class="v">N/A</span></div>
+        <div class="fact-row"><span class="k">Proposed year of construction</span><span class="v">N/A</span></div>
+        <div class="fact-row"><span class="k">Character of work</span><span class="v">N/A</span></div>
+        <div class="fact-row"><span class="k">Description</span><span class="v">N/A</span></div>
+        <div class="fact-row"><span class="k">Estimated cost</span><span class="v">N/A</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="wildlife-use">
+  <div class="wrap">
+    <h2>Wildlife use</h2>
+    <div class="desc" style="margin-top:0; margin-bottom:28px;">This machinery pass has documented pronghorn use (trail cameras). The railroad south of the site may influence use. Possible elk prints observed in the field. WYDOT carcasses and collisions data shows elk, deer and pronghorn collisions within 0.5 miles of the structure.</div>
+    <div class="maptools">
+      <div class="maptabs" role="tablist">
+        <button class="zoombtn mtab on" type="button" role="tab" aria-selected="true" data-tab="use">Existing wildlife use</button>
+        <button class="zoombtn mtab" type="button" role="tab" aria-selected="false" data-tab="pred">Predictive migration routes</button>
+      </div>
+      <button class="zoombtn" id="zoomWildlife" type="button">Zoom to site</button>
+    </div>
+    <div class="zbox" id="wildlifeZbox" style="--ox:49.5%; --oy:50.8%;">
+      <img id="wildlifeImg" src="img/wildlife-use-map.jpg" alt="Wildlife use map showing pronghorn and deer crossings, roadkill, and documented structure crossings along this stretch of I-80">
+    </div>
+    <p class="cap" id="wildlifeCap" style="color:var(--ink-soft); font-size:13px; margin-top:10px;">Sources: Western Migrations, WYDOT, University of Wyoming.</p>
+
+    <h3 class="tbl-title">Trail camera data</h3>
+    <div class="tablewrap"><table class="summary" style="margin-top:12px;">
+      <thead>
+        <tr><th>Monitoring period</th><th>Data source</th><th>Metric</th><th>Result</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>August 2018 to June 2019</td><td>Ben Robb (MU13)</td><td>Days with pronghorn movement, autumn</td><td>4 (3.4% of ~117 monitored days)</td></tr>
+        <tr><td>August 2018 to June 2019</td><td>Ben Robb (MU13)</td><td>Days with pronghorn movement, spring</td><td>2 (2.3% of ~86 monitored days)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 class="tbl-title">Wildlife vehicle collisions and carcasses</h3>
+    <p class="tbl-note">Within a 0.5 mile radius of the structure. Data covers: 2009 to 2022.</p>
+    <div class="tablewrap"><table class="summary" style="margin-top:12px;">
+      <thead>
+        <tr><th>Species</th><th class="num">Carcasses</th><th class="num">Collisions</th><th class="num">Total</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Elk</td><td class="num">9</td><td class="num">8</td><td class="num">17</td></tr>
+        <tr><td>Pronghorn</td><td class="num">2</td><td class="num">0</td><td class="num">2</td></tr>
+        <tr><td>Deer (Mule Deer &amp; White-tail deer)</td><td class="num">0</td><td class="num">2</td><td class="num">2</td></tr>
+        <tr class="total"><td>Total</td><td class="num">11</td><td class="num">10</td><td class="num">21</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap" style="color:var(--ink-soft); font-size:13px; margin-top:10px;">Source: WYDOT, The Nature Conservancy.</p>
+
+  </div>
+</section>
+
+<section id="existing-site-map">
+  <div class="wrap">
+    <h2>Existing site map</h2>
+    <div class="desc" style="margin-top:0; margin-bottom:28px;">The sizing and sight lines through the underpass suggest good potential for pronghorn, and possibly elk. The passage through the underpass is open. However, visibility may be limited due to topography and overgrown vegetation. The road is paved directly underneath the structure. Barbed wire fencing leading to the underpass has some gaps. Sheep and cattle signs were noted in the field.</div>
+    <div class="sitebox" id="siteBox">
+      <img src="img/existing-site-map.jpg" alt="Existing site plan for MM 135.05 showing fence lines and features near the machinery pass underpass">
+      <div class="pin site" style="left:41.74%; top:66.18%; --dir:28.9deg;" data-img="img/site-cover.jpg" data-cap="Cover"></div>
+      <div class="pin site" style="left:49.33%; top:51.55%; --dir:21.2deg;" data-img="img/site-c-n.jpg" data-cap="Center, looking north"></div>
+      <div class="pin site" style="left:50.62%; top:49.92%; --dir:212.6deg;" data-img="img/site-c-s.jpg" data-cap="Center, looking south"></div>
+      <div class="pin site" style="left:56.74%; top:35.56%; --dir:208.2deg;" data-img="img/site-n.jpg" data-cap="North"></div>
+      <div class="pin site" style="left:19.94%; top:65.67%; --dir:269.7deg;" data-img="img/site-w.jpg" data-cap="West"></div>
+      <div class="pin site" style="left:20.12%; top:65.66%; --dir:87.6deg;" data-img="img/site-e.jpg" data-cap="East"></div>
+      <div class="pin site" style="left:36.03%; top:57.93%; --dir:71.5deg;" data-img="img/site-sw.jpg" data-cap="Southwest"></div>
+      <div class="pin feature" style="left:68.67%; top:44.50%; --dir:127.2deg;" data-img="img/fence-gate-1.jpg" data-cap="Wire gate"></div>
+      <div class="pin feature" style="left:31.11%; top:54.99%; --dir:288.2deg;" data-img="img/fence-gate-2.jpg" data-cap="Wire gate"></div>
+      <div class="pin feature" style="left:49.70%; top:78.17%; --dir:41.3deg;" data-img="img/fence-gate-3.jpg" data-cap="Wire gate"></div>
+      <div class="pin feature" style="left:49.75%; top:40.34%; --dir:313.6deg;" data-img="img/fence-gap-1.jpg" data-cap="Fence gap/break"></div>
+      <div class="pin feature" style="left:40.77%; top:52.73%; --dir:7.4deg;" data-img="img/fence-gap-2.jpg" data-cap="Fence gap/break"></div>
+      <div class="pin feature" style="left:62.27%; top:45.34%; --dir:234.3deg;" data-img="img/fence-segment-barbed.jpg" data-cap="Fence segment, barbed wire"></div>
+    </div>
+    <div class="legend-row">
+      <span><span class="dot site"></span>Site photo</span>
+      <span><span class="dot feature"></span>Fence feature</span>
+    </div>
+    <p class="cap" style="color:var(--ink-soft); font-size:13px; margin-top:16px;">Click on pins to see photos. Arrows show the direction each photo was taken.</p>
+  </div>
+</section>
+
+<section id="existing-sections">
+  <div class="wrap">
+    <h2>Existing sections</h2>
+    <div class="sectiongrid">
+      <figure class="sec-road">
+        <img src="img/section-road.jpg" data-cap="E-W Section at MM 135.05" alt="Roadway cross section at MM 135.05 showing a 33 foot dirt road and 20 foot reinforced soil embankments on each side, 78 feet total, 20 feet tall" style="cursor:pointer;">
+        <figcaption>E-W Section</figcaption>
+      </figure>
+      <figure class="sec-bridge">
+        <img src="img/section-bridge.jpg" data-cap="N-S Section at MM 135.05" alt="Structure elevation at MM 135.05 showing two 40 foot bridge structures 31 feet apart, 111 feet total, 20 feet tall" style="cursor:pointer;">
+        <figcaption>N-S Section</figcaption>
+      </figure>
+    </div>
+    <p class="flag"><b>Note:</b> all dimensions are approximate and to be verified in the field.</p>
+  </div>
+</section>
+
+<section id="trail-cameras">
+  <div class="wrap">
+    <h2>Trail camera photos</h2>
+    <div class="camgrid">
+      <figure><img src="img/trail-08200085.jpg" data-cap="August 20, 2018" alt="Trail camera photo, August 20, 2018"><figcaption>August 20, 2018</figcaption></figure>
+      <figure><img src="img/trail-08240119.jpg" data-cap="August 24, 2018" alt="Trail camera photo, August 24, 2018"><figcaption>August 24, 2018</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="draft-recommendations">
+  <div class="wrap">
+    <h2>Draft recommendations</h2>
+        <div class="reclist">
+      <div class="rec">
+        <h3><span>1</span>Preserve existing structures that facilitate movement</h3>
+        <img class="recimg strat sub1a" src="img/strategy-1.png" alt="Sketch of strategy 1" data-cap="Strategy 1: Preserve existing structures that facilitate movement" loading="lazy">
+      </div>
+      <div class="rec">
+        <h3><span>2</span>Funnel movement to structures</h3>
+        <img class="recimg strat" src="img/strategy-2.png" alt="Sketch of strategy 2" data-cap="Strategy 2: Funnel movement to structures" loading="lazy">
+      </div>
+      <div class="rec">
+        <h3><span>5b</span>Improve surrounding landscape</h3>
+        <p>Improve vegetation</p>
+        <img class="recimg " src="img/list-5b.png" alt="Sketch of substrategy 5b" data-cap="Substrategy 5b: Improve vegetation" loading="lazy">
+      </div>
+      <div class="rec">
+        <h3><span>6</span>Introduce regional improvements</h3>
+        <img class="recimg strat" src="img/strategy-6.png" alt="Sketch of strategy 6" data-cap="Strategy 6: Introduce regional improvements" loading="lazy">
+      </div>
+    </div>
+    <p class="flag"><b>Note:</b> draft for review.</p>
+  </div>
+</section>
+
+<footer class="logos">
+  <div class="wrap">
+    <img class="l-wmi" src="img/logo-wyo-coop-unit.png" alt="Wyoming Cooperative Fish and Wildlife Research Unit">
+    <img src="img/logo-3fwild.png" alt="3FWILD">
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox">
+  <button class="close" id="lbClose" aria-label="Close">&times;</button>
+  <img id="lbImg" src="" alt="">
+  <div class="cap" id="lbCap"></div>
+</div>
+
+<script>
+  // Zoom to site toggle (wildlife map only)
+  var zbox = document.getElementById('wildlifeZbox');
+  var zbtn = document.getElementById('zoomWildlife');
+  zbtn.addEventListener('click', function(){
+    zbox.classList.toggle('zoomed');
+    zbtn.textContent = zbox.classList.contains('zoomed') ? 'Show full map' : 'Zoom to site';
+  });
+
+  // Lightbox for pins and trail cam photos
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lbImg');
+  var lbCap = document.getElementById('lbCap');
+  function openLightbox(src, cap){
+    lbImg.src = src;
+    lbCap.textContent = cap || '';
+    lb.classList.add('open');
+  }
+  document.getElementById('lbClose').addEventListener('click', function(){ lb.classList.remove('open'); });
+  lb.addEventListener('click', function(e){ if(e.target === lb) lb.classList.remove('open'); });
+
+  document.querySelectorAll('.pin').forEach(function(p){
+    p.addEventListener('click', function(){
+      openLightbox(p.getAttribute('data-img'), p.getAttribute('data-cap'));
+    });
+  });
+  document.querySelectorAll('.camgrid img, .sectiongrid img, .cover-extra img, .rec .recimg').forEach(function(img){
+    img.addEventListener('click', function(){
+      openLightbox(img.getAttribute('src'), img.getAttribute('data-cap'));
+    });
+  });
+
+  // Wildlife map: tabs (existing use / predicted movement), click to open full screen in the lightbox
+  var wildlifeImg = document.getElementById('wildlifeImg');
+  var wildlifeCap = document.getElementById('wildlifeCap');
+  var TABS = {
+    use: {src:'img/wildlife-use-map.jpg', zoom:'--ox:49.5%; --oy:50.8%;', title:'Wildlife use map', alt:'Wildlife use map showing pronghorn and deer crossings, roadkill, and documented structure crossings along this stretch of I-80', cap:'Sources: Western Migrations, WYDOT, University of Wyoming.'},
+    pred: {src:'img/predictive-migration-routes.jpg', zoom:'--ox:34.45%; --oy:46.6%; --tx:15.55%; --ty:17.5%; --zs:4;', title:'Predictive migration routes map', alt:'Predictive migration routes map for pronghorn across southern Wyoming along I-80, with MM 135.05 labeled', cap:'Source: Ben Robb, University of Wyoming.'}
+  };
+  var curTab = 'use';
+  document.querySelectorAll('.mtab').forEach(function(b){
+    b.addEventListener('click', function(){
+      curTab = b.getAttribute('data-tab');
+      var t = TABS[curTab];
+      wildlifeImg.src = t.src; wildlifeImg.alt = t.alt; wildlifeCap.textContent = t.cap;
+      document.getElementById('wildlifeZbox').setAttribute('style', t.zoom);
+      document.querySelectorAll('.mtab').forEach(function(x){
+        var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on);
+      });
+    });
+  });
+  wildlifeImg.style.cursor = 'pointer';
+  wildlifeImg.addEventListener('click', function(){
+    openLightbox(wildlifeImg.getAttribute('src'), TABS[curTab].title);
+  });
+
+  // Existing site map: click the base map (not a pin) to open full screen in the lightbox
+  var siteMapImg = document.querySelector('#siteBox img');
+  siteMapImg.style.cursor = 'pointer';
+  siteMapImg.addEventListener('click', function(){
+    openLightbox(siteMapImg.getAttribute('src'), 'Existing site map');
+  });
+</script>
+
+</body>
+</html>
