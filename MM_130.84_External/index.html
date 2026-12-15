@@ -94,7 +94,8 @@
 
   .logos{background:#fff;padding:8px 0 56px;}
   .logos .wrap{display:flex;align-items:center;gap:36px;flex-wrap:wrap;border-top:1px solid #e4ddd0;padding-top:32px;}
-  .logos img{height:24px;width:auto;}
+  .logos img{display:block;height:24px;width:auto;}
+  .logos img.l-wmi{height:30px;}
 
   .lightbox{position:fixed;inset:0;background:rgba(20,17,13,.92);display:none;align-items:center;justify-content:center;z-index:50;padding:32px;flex-direction:column;}
   .lightbox.open{display:flex;}
@@ -252,11 +253,12 @@
   </div>
 </section>
 
-<div class="logos">
+<footer class="logos">
   <div class="wrap">
+    <img class="l-wmi" src="img/logo-wyo-coop-unit.png" alt="Wyoming Cooperative Fish and Wildlife Research Unit">
     <img src="img/logo-3fwild.png" alt="3FWILD">
   </div>
-</div>
+</footer>
 
 <div class="lightbox" id="lightbox">
   <button class="close" id="lbClose" aria-label="Close" type="button">&times;</button>
