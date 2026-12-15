@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MM 130.84 Point Of Rocks Interchange</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf7f1; --panel:#ffffff; --ink:#2b2824; --ink-soft:#716a60; --rule:#e4ddd0;
+    --accent:#a8632c; --pin:#c9742f; --pin-feature:#5b6e4f; --draft:#c62828;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#1b1916; --panel:#242119; --ink:#efe9de; --ink-soft:#a59d90; --rule:#3a352c;
+      --accent:#d08a4e; --pin:#e08a3f; --pin-feature:#8aa17a; --draft:#ef6b6b;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#1b1916; --panel:#242119; --ink:#efe9de; --ink-soft:#a59d90; --rule:#3a352c;
+    --accent:#d08a4e; --pin:#e08a3f; --pin-feature:#8aa17a; --draft:#ef6b6b;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:16px;line-height:1.55;}
+  h1,h2,h3{font-weight:700;letter-spacing:-0.01em;margin:0 0 .5em;text-wrap:balance;}
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px;}
+  a{color:var(--accent);}
+
+  header.hero{padding:56px 0 0;}
+  .hero .wrap{position:relative;}
+  .draft-stamp{position:absolute;top:-30px;right:24px;font-size:14px;color:var(--draft);text-transform:uppercase;}
+  .mm-label{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px;}
+  .mm-number{font-size:clamp(40px,7vw,64px);font-weight:700;line-height:1;margin:0;}
+  .mm-type{font-size:17px;color:var(--ink-soft);margin-top:8px;}
+  .cover-wrap{margin:32px 0 0;}
+  .cover-wrap img{width:100%;height:clamp(260px,42vw,460px);object-fit:cover;display:block;border-radius:4px;cursor:pointer;}
+
+  section{padding:56px 0;border-top:1px solid var(--rule);}
+  section h2{font-size:26px;}
+
+  .factgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px 36px;margin-top:28px;}
+  .fact-block h3,.stip-note h3{font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);margin-bottom:10px;}
+  .fact-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--rule);font-size:14.5px;}
+  .fact-row:last-child{border-bottom:none;}
+  .fact-row .k{color:var(--ink-soft);}
+  .fact-row .v{text-align:right;font-weight:500;}
+  .fact-row .v.nr{color:var(--ink-soft);font-weight:400;}
+  .fact-row .v a{text-decoration:none;}
+  .fact-row .v a:hover{text-decoration:underline;}
+  .stip-note{margin-top:28px;}
+  .stip-card{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:18px 20px;}
+
+  .maptools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+  .tabs{display:flex;gap:6px;}
+  .tab,.zoombtn{font-family:inherit;font-size:13.5px;font-weight:500;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:20px;padding:8px 16px;cursor:pointer;}
+  .tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+  .tab:hover:not([aria-selected="true"]),.zoombtn:hover{border-color:var(--accent);color:var(--accent);}
+  .tab:focus-visible,.zoombtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .zbox{position:relative;overflow:hidden;border-radius:6px;border:1px solid var(--rule);background:#000;}
+  .zbox[hidden]{display:none;}
+  .zbox img{display:block;width:100%;height:auto;cursor:pointer;transition:transform .5s ease;transform-origin:var(--ox,50%) var(--oy,50%);}
+  .mapbox.zoomed .zbox img{transform:translate(var(--tx,0%),var(--ty,0%)) scale(var(--zs,2.5));}
+  .cap{color:var(--ink-soft);font-size:13px;margin-top:10px;}
+  .note{margin:0 0 28px;padding:16px 20px;border:1px dashed var(--rule);border-radius:4px;font-size:14px;color:var(--ink-soft);font-style:italic;}
+
+  table.summary{width:100%;border-collapse:collapse;margin-top:22px;font-size:14.5px;}
+  table.summary th,table.summary td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);}
+  table.summary th{color:var(--ink-soft);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;}
+  table.summary tr:last-child td{border-bottom:none;}
+  .scroll{overflow-x:auto;}
+
+  .sitebox{position:relative;border-radius:6px;overflow:hidden;border:1px solid var(--rule);background:#e9e6df;}
+  .slayer{position:relative;transform-origin:var(--ox,50%) var(--oy,50%);transition:transform .5s ease;}
+  .sitebox.zoomed .slayer{transform:translate(var(--tx,0%),var(--ty,0%)) scale(var(--zs,4));}
+  .slayer>img{display:block;width:100%;height:auto;cursor:pointer;}
+  .pin{left:var(--fx);top:var(--fy);position:absolute;width:1px;height:1px;cursor:pointer;--c:var(--pin);transform-origin:0 0;transform:scale(.55);transition:transform .5s ease,left .5s ease,top .5s ease;}
+  .sitebox.zoomed .pin{left:var(--x);top:var(--y);transform:scale(calc(1 / var(--zs,4)));}
+  .pin::before{content:'';position:absolute;left:0;top:0;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:15px solid var(--c);transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(var(--dir,0deg));filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));}
+  .pin::after{content:'';position:absolute;left:0;top:0;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.4);}
+  .pin:focus-visible{outline:2px solid var(--accent);outline-offset:8px;}
+  .legend-row{display:flex;gap:22px;margin-top:14px;font-size:13px;color:var(--ink-soft);flex-wrap:wrap;}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--pin);margin-right:7px;}
+  .dot.sv,.pin.sv{--c:var(--pin-feature);}
+  .dot.sv{background:var(--pin-feature);}
+
+  .recs{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:28px;}
+  .rec{border-top:1px solid var(--ink);padding-top:14px;display:flex;flex-direction:column;gap:8px;}
+  .rec b{font-weight:700;}
+  .rec p{margin:0;font-size:14.5px;color:var(--ink-soft);}
+  .rec img{width:100%;max-width:420px;height:auto;object-fit:contain;margin-top:10px;cursor:pointer;align-self:flex-start;background:#fff;border-radius:4px;}
+  p.flag{margin-top:28px;font-size:14px;}
+
+  .logos{background:#fff;padding:8px 0 56px;}
+  .logos .wrap{display:flex;align-items:center;gap:36px;flex-wrap:wrap;border-top:1px solid #e4ddd0;padding-top:32px;}
+  .logos img{height:24px;width:auto;}
+
+  .lightbox{position:fixed;inset:0;background:rgba(20,17,13,.92);display:none;align-items:center;justify-content:center;z-index:50;padding:32px;flex-direction:column;}
+  .lightbox.open{display:flex;}
+  .lightbox img{max-width:92vw;max-height:80vh;border-radius:4px;background:#fff0;}
+  .lightbox .lcap{color:#f2ece1;margin-top:14px;font-size:14px;}
+  .lightbox .close{position:absolute;top:22px;right:28px;color:#f2ece1;font-size:28px;cursor:pointer;background:none;border:none;line-height:1;}
+  .lightbox .nav{position:absolute;top:50%;transform:translateY(-50%);color:#f2ece1;font-size:40px;cursor:pointer;background:rgba(20,17,13,.5);border:none;line-height:1;padding:10px 14px;border-radius:4px;}
+  .lightbox .nav.prev{left:16px;} .lightbox .nav.next{right:16px;}
+  .lightbox .nav[hidden]{display:none;}
+
+  @media(max-width:640px){
+    section{padding:40px 0;}
+    .recs{grid-template-columns:1fr;gap:32px;}
+  }
+  @media (prefers-reduced-motion: reduce){ .zbox img,.slayer,.pin{transition:none;} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="draft-stamp">Draft</div>
+    <div class="mm-label">Mile Marker</div>
+    <h1 class="mm-number">130.84</h1>
+    <div class="mm-type">Interchange &middot; Bridge</div>
+    <div class="cover-wrap">
+      <img src="img/site-cover.jpg" data-cap="Cover" alt="Cover photo looking south toward the Point Of Rocks interchange overpass at I-80 Exit 130">
+    </div>
+  </div>
+</header>
+
+<section id="fact-sheet">
+  <div class="wrap">
+    <h2>Fact sheet</h2>
+    <div class="factgrid">
+      <div class="fact-block">
+        <h3>Structure</h3>
+        <div class="fact-row"><span class="k">Name</span><span class="v">Point Of Rocks Interchange (I-80 Exit 130)</span></div>
+        <div class="fact-row"><span class="k">Type (by function)</span><span class="v">Interchange</span></div>
+        <div class="fact-row"><span class="k">Type (by design)</span><span class="v">Bridge</span></div>
+        <div class="fact-row"><span class="k">Structure design</span><span class="v">01 Slab</span></div>
+        <div class="fact-row"><span class="k">Year built</span><span class="v">1964</span></div>
+        <div class="fact-row"><span class="k">Condition</span><span class="v">Poor</span></div>
+        <div class="fact-row"><span class="k">County</span><span class="v">Sweetwater</span></div>
+        <div class="fact-row"><span class="k">Study region</span><span class="v">Red Desert</span></div>
+        <div class="fact-row"><span class="k">Location</span><span class="v"><a href="https://maps.app.goo.gl/SUiAmJqtniYSj2UK6" target="_blank" rel="noopener">View on Google Maps</a></span></div>
+      </div>
+      <div class="fact-block">
+        <h3>Jurisdiction &amp; ownership</h3>
+        <div class="fact-row"><span class="k">WYDOT District</span><span class="v">3</span></div>
+        <div class="fact-row"><span class="k">WYDOT State-owned bridge</span><span class="v">Yes</span></div>
+        <div class="fact-row"><span class="k">Owner, north side</span><span class="v">Private</span></div>
+        <div class="fact-row"><span class="k">Owner, south side</span><span class="v">BLM (Public)</span></div>
+        <div class="fact-row"><span class="k">BLM Field Office</span><span class="v">Rock Springs</span></div>
+        <div class="fact-row"><span class="k">BLM Allotment</span><span class="v">Rock Springs</span></div>
+        <div class="fact-row"><span class="k">WFGD District, north</span><span class="v">Green River</span></div>
+        <div class="fact-row"><span class="k">WFGD District, south</span><span class="v">Green River</span></div>
+        <div class="fact-row"><span class="k">Biologist, north</span><span class="v">Patrick Burke</span></div>
+        <div class="fact-row"><span class="k">Biologist, south</span><span class="v">Patrick Burke</span></div>
+      </div>
+      <div class="fact-block">
+        <h3>Livestock use</h3>
+        <div class="fact-row"><span class="k">May use for domestic sheep or goat grazing (BLM)</span><span class="v">Yes</span></div>
+      </div>
+    </div>
+
+    <div class="stip-note">
+      <h3>WYDOT STIP</h3>
+      <div class="stip-card">
+        <div class="fact-row"><span class="k">Listed in STIP 2026 to 2031</span><span class="v">Yes</span></div>
+        <div class="fact-row"><span class="k">Project number</span><span class="v">B273011</span></div>
+        <div class="fact-row"><span class="k">Proposed year of construction</span><span class="v">2027</span></div>
+        <div class="fact-row"><span class="k">Character of work</span><span class="v">Bridge replacement</span></div>
+        <div class="fact-row"><span class="k">Description</span><span class="v">Replacement of existing bridge</span></div>
+        <div class="fact-row"><span class="k">Estimated cost</span><span class="v">$4,200,000</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="wildlife-use">
+  <div class="wrap">
+    <h2>Wildlife use</h2>
+    <div class="mapbox" id="mapbox">
+      <div class="maptools">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" id="tab-existing" aria-selected="true" aria-controls="zb-existing" type="button">Existing wildlife use</button>
+          <button class="tab" role="tab" id="tab-predictive" aria-selected="false" aria-controls="zb-predictive" type="button">Predictive migration routes</button>
+        </div>
+        <button class="zoombtn" id="zoomBtn" type="button">Zoom to site</button>
+      </div>
+      <div class="zbox" id="zb-existing" role="tabpanel" aria-labelledby="tab-existing" style="--ox:44.3%; --oy:47.4%; --tx:5.7%; --ty:2.6%; --zs:2.5;">
+        <img src="img/wildlife-use-map.jpg" data-cap="Existing wildlife use" alt="Wildlife use map along this stretch of I-80 with the 130.84 interchange labeled">
+      </div>
+      <div class="zbox" id="zb-predictive" role="tabpanel" aria-labelledby="tab-predictive" hidden style="--ox:33.5%; --oy:45%; --tx:13%; --ty:17.5%; --zs:4;">
+        <img src="img/predictive-map.jpg" data-cap="Predictive migration routes" alt="Predictive pronghorn migration routes across southern Wyoming with MM 130.84 labeled">
+      </div>
+      <p class="cap" id="src-existing">Sources: Western Migrations, WYDOT, University of Wyoming.</p>
+      <p class="cap" id="src-predictive" hidden>Source: Ben Robb, University of Wyoming.</p>
+    </div>
+
+    <div class="scroll" id="summaryWrap">
+      <table class="summary">
+        <thead><tr><th>Monitoring period</th><th>Data source</th><th>Metric</th><th>Result</th></tr></thead>
+        <tbody><tr><td>Not recorded</td><td>Not recorded</td><td>Not recorded</td><td>No wildlife monitoring is recorded for this structure.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="existing-site-map">
+  <div class="wrap">
+    <h2>Existing site map</h2>
+    <div class="maptools">
+      <span></span>
+      <button class="zoombtn" id="siteZoomBtn" type="button">Zoom to site</button>
+    </div>
+    <div class="sitebox" id="siteBox" style="--ox:47.03%; --oy:50.86%; --tx:2.97%; --ty:-0.86%; --zs:4;">
+      <div class="slayer">
+        <img src="img/existing-site-map.jpg" data-cap="Existing site map" alt="Map of the area around the MM 130.84 interchange showing I-80, the overpass, mapped deer movement, and carcass and collision records">
+        <div class="pin" tabindex="0" role="button" aria-label="Cover photo" style="--x:47.39%; --y:47.16%; --fx:47.9%; --fy:46.6%; --dir:190.4deg;" data-img="img/site-cover.jpg" data-cap="Cover"></div>
+        <div class="pin" tabindex="0" role="button" aria-label="Photo looking west" style="--x:47.0%; --y:46.98%; --fx:46.7%; --fy:46.8%; --dir:265.4deg;" data-img="img/site-3.jpg" data-cap="Looking west"></div>
+        <div class="pin" tabindex="0" role="button" aria-label="Photo looking north" style="--x:46.32%; --y:48.52%; --fx:46.32%; --fy:48.52%; --dir:19.5deg;" data-img="img/site-6.jpg" data-cap="Looking north"></div>
+        <div class="pin" tabindex="0" role="button" aria-label="Photo looking south" style="--x:47.13%; --y:50.98%; --fx:47.13%; --fy:50.98%; --dir:185.1deg;" data-img="img/site-2.jpg" data-cap="Looking south"></div>
+        <div class="pin sv" tabindex="0" role="button" aria-label="Street View image, center, looking north" style="--x:46.05%; --y:52.9%; --fx:45.7%; --fy:52.5%; --dir:0deg;" data-img="img/sv-cn.jpg" data-cap="Center, looking north (Google Street View, approximate position)"></div>
+        <div class="pin sv" tabindex="0" role="button" aria-label="Street View image, center, looking south" style="--x:46.3%; --y:53.45%; --fx:46.6%; --fy:54.0%; --dir:180deg;" data-img="img/sv-cs.jpg" data-cap="Center, looking south (Google Street View, approximate position)"></div>
+        <div class="pin sv" tabindex="0" role="button" aria-label="Street View image, northeast" style="--x:47.3%; --y:51.58%; --fx:48.2%; --fy:52.3%; --dir:225deg;" data-img="img/sv-ne.jpg" data-cap="Northeast (Google Street View, approximate position)"></div>
+        <div class="pin sv" tabindex="0" role="button" aria-label="Street View image, south" style="--x:46.3%; --y:55.23%; --fx:46.3%; --fy:56.0%; --dir:0deg;" data-img="img/sv-s.jpg" data-cap="South (Google Street View, approximate position)"></div>
+        <div class="pin sv" tabindex="0" role="button" aria-label="Street View image, southeast" style="--x:47.3%; --y:54.67%; --fx:47.6%; --fy:55.0%; --dir:315deg;" data-img="img/sv-se.jpg" data-cap="Southeast (Google Street View, approximate position)"></div>
+        <div class="pin sv" tabindex="0" role="button" aria-label="Street View image, 55 Co Rd 15" style="--x:49.3%; --y:51.45%; --fx:49.4%; --fy:51.3%; --dir:40deg;" data-img="img/sv-a.jpg" data-cap="55 Co Rd 15 (Google Street View, approximate position)"></div>
+        <div class="pin sv" tabindex="0" role="button" aria-label="Street View image, I-80 Srv Rd" style="--x:45.76%; --y:56.64%; --fx:45.4%; --fy:57.2%; --dir:150deg;" data-img="img/sv-b.jpg" data-cap="I-80 Srv Rd (Google Street View, approximate position)"></div>
+      </div>
+    </div>
+    <div class="legend-row"><span><span class="dot"></span>Site photo</span><span><span class="dot sv"></span>Google Street View image, position approximate</span></div>
+    <p class="cap">Click on pins to see photos.</p>
+  </div>
+</section>
+
+<section id="draft-recommendations">
+  <div class="wrap">
+    <h2>Draft recommendations</h2>
+    <div class="recs">
+      <div class="rec">
+        <b>6a Introduce regional improvements</b>
+        <p>Unlock potential of existing structures by introducing crossings elsewhere</p>
+        <img src="img/list-6a.png" data-cap="6a Introduce regional improvements" alt="Sketch of a roadway where wildlife are blocked at a fence, then guided through a new crossing elsewhere">
+      </div>
+      <div class="rec">
+        <b>7a Facilitate dual function</b>
+        <p>Support safe wildlife use at an active interchange</p>
+        <img src="img/list-7a.png" data-cap="7a Facilitate dual function" alt="Sketch of an interchange where wildlife crossing is blocked, then supported with fencing and guided movement">
+      </div>
+    </div>
+    <p class="flag"><b>Note:</b> draft for review.</p>
+  </div>
+</section>
+
+<div class="logos">
+  <div class="wrap">
+    <img src="img/logo-3fwild.png" alt="3FWILD">
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button class="close" id="lbClose" aria-label="Close" type="button">&times;</button>
+  <button class="nav prev" id="lbPrev" aria-label="Previous photo" type="button" hidden>&lsaquo;</button>
+  <button class="nav next" id="lbNext" aria-label="Next photo" type="button" hidden>&rsaquo;</button>
+  <img id="lbImg" src="" alt="">
+  <div class="lcap" id="lbCap"></div>
+</div>
+
+<script>
+  var box=document.getElementById('mapbox'), zbtn=document.getElementById('zoomBtn');
+  var tabs={existing:document.getElementById('tab-existing'),predictive:document.getElementById('tab-predictive')};
+  function showTab(k){
+    ['existing','predictive'].forEach(function(n){
+      var on=n===k;
+      tabs[n].setAttribute('aria-selected',on?'true':'false');
+      document.getElementById('zb-'+n).hidden=!on;
+      document.getElementById('src-'+n).hidden=!on;
+    });
+    document.getElementById('summaryWrap').hidden=(k!=='existing');
+  }
+  tabs.existing.addEventListener('click',function(){showTab('existing');});
+  tabs.predictive.addEventListener('click',function(){showTab('predictive');});
+  zbtn.addEventListener('click',function(){
+    box.classList.toggle('zoomed');
+    zbtn.textContent=box.classList.contains('zoomed')?'Show full map':'Zoom to site';
+  });
+
+  var szb=document.getElementById('siteZoomBtn'), sbox=document.getElementById('siteBox');
+  szb.addEventListener('click',function(){
+    sbox.classList.toggle('zoomed');
+    szb.textContent=sbox.classList.contains('zoomed')?'Show full map':'Zoom to site';
+  });
+
+  var lb=document.getElementById('lightbox'),lbImg=document.getElementById('lbImg'),lbCap=document.getElementById('lbCap');
+  var lbPrev=document.getElementById('lbPrev'),lbNext=document.getElementById('lbNext');
+  var pins=Array.prototype.slice.call(document.querySelectorAll('.pin')), lbIdx=-1;
+  function openLb(src,cap,idx){
+    lbIdx=(typeof idx==='number')?idx:-1;
+    lbImg.src=src;
+    lbCap.textContent=(lbIdx>=0?cap+' ('+(lbIdx+1)+' of '+pins.length+')':(cap||''));
+    lbPrev.hidden=lbNext.hidden=(lbIdx<0);
+    lb.classList.add('open');
+  }
+  function step(d){
+    if(lbIdx<0)return;
+    var n=(lbIdx+d+pins.length)%pins.length, p=pins[n];
+    openLb(p.getAttribute('data-img'),p.getAttribute('data-cap'),n);
+  }
+  lbPrev.addEventListener('click',function(e){e.stopPropagation();step(-1);});
+  lbNext.addEventListener('click',function(e){e.stopPropagation();step(1);});
+  document.getElementById('lbClose').addEventListener('click',function(){lb.classList.remove('open');});
+  lb.addEventListener('click',function(e){if(e.target===lb)lb.classList.remove('open');});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape')lb.classList.remove('open');
+    if(lb.classList.contains('open')){
+      if(e.key==='ArrowLeft')step(-1);
+      if(e.key==='ArrowRight')step(1);
+    }
+  });
+  pins.forEach(function(p,i){
+    function go(){openLb(p.getAttribute('data-img'),p.getAttribute('data-cap'),i);}
+    p.addEventListener('click',function(e){e.stopPropagation();go();});
+    p.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+  });
+  document.querySelectorAll('.cover-wrap img,.zbox img,.slayer>img,.rec img').forEach(function(img){
+    img.addEventListener('click',function(){openLb(img.getAttribute('src'),img.getAttribute('data-cap'));});
+  });
+</script>
+</body>
+</html>
