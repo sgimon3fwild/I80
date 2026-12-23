@@ -1,0 +1,190 @@
+{
+ "groups": {
+  "B0": 68,
+  "B1": 69,
+  "B2": 70,
+  "B3": 71,
+  "B4": 73,
+  "B5": 74,
+  "B6": 76,
+  "W0": 72,
+  "W1": 75,
+  "W2": 77
+ },
+ "fences": {
+  "68": {
+   "id": 68,
+   "type": "Barbed Wire",
+   "material": "Combo",
+   "material_type": "Barbed",
+   "wire_count": "6",
+   "wire_heights_in": "4B,10B,18B,26B,34B,45B",
+   "height_in": "45",
+   "condition": "Good",
+   "debris": "Sagebrush",
+   "comments": "",
+   "length_m": 244.8,
+   "photo": "photos/fence-68.jpg"
+  },
+  "69": {
+   "id": 69,
+   "type": "Barbed Wire",
+   "material": "Combo",
+   "material_type": "Barbed",
+   "wire_count": "6",
+   "wire_heights_in": "4B,10B,18B,26B,34B,45B",
+   "height_in": "45",
+   "condition": "Good",
+   "debris": "",
+   "comments": "",
+   "length_m": 206.6,
+   "photo": "photos/fence-69.jpg"
+  },
+  "70": {
+   "id": 70,
+   "type": "Barbed Wire",
+   "material": "Combo",
+   "material_type": "Barbed",
+   "wire_count": "6",
+   "wire_heights_in": "4B,10B,18B,26B,34B,45B",
+   "height_in": "45",
+   "condition": "Good",
+   "debris": "Other",
+   "comments": "",
+   "length_m": 34.6,
+   "photo": "photos/fence-70.jpg"
+  },
+  "71": {
+   "id": 71,
+   "type": "Barbed Wire",
+   "material": "Combo",
+   "material_type": "Barbed",
+   "wire_count": "6",
+   "wire_heights_in": "4B,10B,18B,26B,34B,45B",
+   "height_in": "45",
+   "condition": "Good",
+   "debris": "",
+   "comments": "",
+   "length_m": 35.1,
+   "photo": "photos/fence-71.jpg"
+  },
+  "72": {
+   "id": 72,
+   "type": "Woven-Wire Combo",
+   "material": "Wire",
+   "material_type": "Woven Wire Combo",
+   "wire_count": "not readable in the data",
+   "wire_heights_in": "H45",
+   "height_in": "45",
+   "condition": "Good",
+   "debris": "",
+   "comments": "Top barbed",
+   "length_m": 6.6,
+   "photo": "photos/fence-72.jpg"
+  },
+  "73": {
+   "id": 73,
+   "type": "Barbed Wire",
+   "material": "Wire",
+   "material_type": "Barbed",
+   "wire_count": "6",
+   "wire_heights_in": "4B,10B,18B,26B,34B,45B",
+   "height_in": "45",
+   "condition": "Good",
+   "debris": "",
+   "comments": "",
+   "length_m": 6.6,
+   "photo": "photos/fence-73.jpg"
+  },
+  "74": {
+   "id": 74,
+   "type": "Barbed Wire",
+   "material": "Combo",
+   "material_type": "Barbed",
+   "wire_count": "6",
+   "wire_heights_in": "4B,10B,18B,26B,34B,45B",
+   "height_in": "45",
+   "condition": "Good",
+   "debris": "",
+   "comments": "",
+   "length_m": 27.1,
+   "photo": "photos/fence-74.jpg"
+  },
+  "75": {
+   "id": 75,
+   "type": "Woven-Wire Combo",
+   "material": "Combo",
+   "material_type": "Woven Wire Combo",
+   "wire_count": "3",
+   "wire_heights_in": "40B,45B,50B",
+   "height_in": "50",
+   "condition": "Good",
+   "debris": "",
+   "comments": "",
+   "length_m": 168.2,
+   "photo": "photos/fence-75.jpg"
+  },
+  "76": {
+   "id": 76,
+   "type": "Barbed Wire",
+   "material": "Combo",
+   "material_type": "Barbed",
+   "wire_count": "6",
+   "wire_heights_in": "4B,10B,18B,26B,34B,45B",
+   "height_in": "45",
+   "condition": "Good",
+   "debris": "",
+   "comments": "",
+   "length_m": 29.5,
+   "photo": "photos/fence-76.jpg"
+  },
+  "77": {
+   "id": 77,
+   "type": "Woven-Wire Combo",
+   "material": "Combo",
+   "material_type": "Woven Wire Combo",
+   "wire_count": "3",
+   "wire_heights_in": "40B,45B,50B",
+   "height_in": "50",
+   "condition": "Good",
+   "debris": "",
+   "comments": "",
+   "length_m": 165.9,
+   "photo": "photos/fence-77.jpg"
+  }
+ },
+ "features": [
+  {
+   "fid": 405,
+   "kind": "Gate",
+   "type": "Wire Gate",
+   "x": 58.6,
+   "z": 43.7,
+   "photo": "photos/feature-405.jpg"
+  },
+  {
+   "fid": 413,
+   "kind": "Fence gap",
+   "type": "Fence Gap/Break",
+   "x": 20.8,
+   "z": 7.2,
+   "photo": "photos/feature-413.jpg"
+  },
+  {
+   "fid": 423,
+   "kind": "Fence gap",
+   "type": "Fence Gap/Break",
+   "x": 20.5,
+   "z": -5.3,
+   "photo": "photos/feature-423.jpg"
+  },
+  {
+   "fid": 429,
+   "kind": "Gate",
+   "type": "Livestock Gate",
+   "x": 15.6,
+   "z": -52.8,
+   "photo": "photos/feature-429.jpg"
+  }
+ ]
+}

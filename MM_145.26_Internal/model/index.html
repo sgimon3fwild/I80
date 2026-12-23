@@ -7,7 +7,9 @@
 <style>
   :root { --ink:#222; --muted:#666; --line:#e2e0da; --bg:#f6f4ef; }
   html,body { margin:0; height:100%; background:var(--bg); font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); overflow:hidden; }
-  #c { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  body { display:flex; flex-direction:column; }
+  #stage { position:relative; flex:1 1 auto; min-height:0; }
+  #c { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
   .panel { position:fixed; top:8px; left:8px; width:178px; max-height:calc(100% - 24px); overflow:auto; background:rgba(255,255,255,.93); border:1px solid var(--line); border-radius:10px; padding:8px 10px; font-size:13px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
   .panel { font-size:11.5px !important; }
   .panel h1 { font-size:12.5px; margin:0 0 2px; }
@@ -20,16 +22,36 @@
   button:hover { background:#f1efe9; }
   input[type=range] { width:100%; }
   .note { color:var(--muted); font-size:11.5px; line-height:1.4; margin-top:10px; }
-  #msg { position:fixed; inset:0; display:none; align-items:center; justify-content:center; font-size:14px; color:var(--muted); }
+  #msg { position:absolute; inset:0; display:none; align-items:center; justify-content:center; font-size:14px; color:var(--muted); }
+  #labels { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .lbl { pointer-events:auto; cursor:pointer; position:absolute; left:0; top:0; font-size:10.5px; line-height:1.2; background:rgba(255,255,255,.92); border:1px solid var(--line); border-radius:5px; padding:1px 5px; white-space:nowrap; color:var(--ink); display:none; }
+  .lbl::after { content:''; position:absolute; left:50%; top:100%; width:1px; height:9px; background:#555; }
+  .lbl::before { content:''; position:absolute; left:calc(50% - 2px); top:calc(100% + 8px); width:5px; height:5px; border-radius:50%; background:#555; }
+  .panel { position:static !important; flex:none; width:auto !important; max-height:none !important; border-radius:0 !important; border-width:1px 0 0 !important; box-shadow:none !important; background:#fff !important; display:grid; grid-template-columns:200px 1fr 190px; gap:6px 20px; align-items:start; padding:8px 14px !important; overflow:visible !important; }
+  .panel .col2 #layers { columns:3; column-gap:16px; }
+  .panel .col2 #layers label { break-inside:avoid; }
+  .panel h2:first-child { margin-top:0; }
+  @media (max-width:760px){ .panel { grid-template-columns:1fr; } .panel .col2 #layers { columns:2; } }
+  #card { position:absolute; top:10px; right:10px; width:250px; max-height:calc(100% - 20px); overflow:auto; background:rgba(255,255,255,.96); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:11.5px; box-shadow:0 2px 10px rgba(0,0,0,.1); display:none; }
+  #card h3 { margin:0 22px 6px 0; font-size:13px; }
+  #card img { width:100%; height:150px; object-fit:cover; border-radius:6px; display:block; margin-bottom:8px; background:#eee; }
+  #card table { border-collapse:collapse; width:100%; }
+  #card td { padding:2px 0; vertical-align:top; border-top:1px solid #efece5; }
+  #card td:first-child { color:var(--muted); width:42%; padding-right:6px; }
+  #card .src { color:var(--muted); font-size:10px; margin-top:6px; line-height:1.3; }
+  #card .x { position:absolute; top:6px; right:8px; border:0; background:none; font-size:16px; line-height:1; cursor:pointer; padding:2px 5px; }
   @media (max-width:640px){ .panel { width:auto; right:12px; max-height:38%; } }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<div id="msg">Loading model…</div>
+<div id="stage"><canvas id="c"></canvas>
+<div id="labels"></div>
+<div id="card"><button class="x" id="cardx" aria-label="Close">×</button><h3 id="cardt"></h3><img id="cardimg" alt=""><table id="cardtab"></table><div class="src" id="cardsrc"></div></div>
+<div id="msg">Loading model…</div></div>
 <div class="panel" id="panel">
+  <div class="col1">
   <h1>MM 145.26 Machinery Pass</h1>
-  <div class="sub">Drag to rotate, scroll to zoom, right drag to pan. 240 m block.</div>
+  <div class="sub">Drag to rotate, scroll to zoom, right drag to pan. Click a label for details. 240 m block.</div>
   <h2>View</h2>
   <div class="views">
     <button data-v="oblique">Oblique</button>
@@ -38,12 +60,18 @@
     <button data-v="close">Bridges close</button>
   </div>
   <label style="margin-top:8px"><input type="checkbox" id="spin"> Slowly rotate</label>
+  <label style="margin-top:6px"><input type="checkbox" id="lblon" checked> Labels</label>
+  </div>
+  <div class="col2">
   <h2>Layers</h2>
   <div id="layers"></div>
-  <h2>Vertical scale</h2>
+  </div>
+  <div class="col3">
+  <h2 style="margin-top:0">Vertical scale</h2>
   <input type="range" id="vx" min="1" max="3" step="0.1" value="1">
   <div class="note" id="vxl">1.0 times (true scale)</div>
   <details><summary style="font-size:10px;color:var(--muted);cursor:pointer;margin-top:6px">Notes and assumptions</summary><div class="note">Bridge sizes come from the Existing Sections drawings: 30 ft opening, 16 ft clearance, two 39 ft decks, 115 ft median. Terrain is from the 1 ft contours. Fences are from the June 2026 site visits. Pile and footing sizes, barriers, woven panel height and post spacing are assumed.</div></details>
+  </div>
 </div>
 <script>/**
  * @license
@@ -1117,7 +1145,7 @@ sun.castShadow = true; sun.shadow.mapSize.set(4096,4096);
 Object.assign(sun.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:1,far:600}); sun.shadow.bias=-0.0005; sun.shadow.normalBias=0.15;
 sun.target.position.set(0,10,0); scene.add(sun.target);
 const world = new THREE.Group(); scene.add(world);
-const groups = {};
+const groups = {}; let TER = null;
 function mk(name, label, color, on){ const g = new THREE.Group(); g.visible = on!==false; world.add(g); groups[name]={g,label,color}; return g; }
 
 function flatMesh(d, color){
@@ -1137,7 +1165,7 @@ function quadMesh(d, color, opts){
 
 function build(D){
   // terrain block
-  const T = D.terrain, n = T.n, R = T.R, base = T.base;
+  const T = D.terrain, n = T.n, R = T.R, base = T.base; TER = T;
   const gt = mk('terrain','Terrain',0xd0d0d0);
   const pos = new Float32Array(n*n*3);
   for (let j=0;j<n;j++) for (let i=0;i<n;i++){ const k=(j*n+i)*3; pos[k]=-R+i; pos[k+1]=T.h[j*n+i]; pos[k+2]=-(-R+j); }
@@ -1191,6 +1219,7 @@ function build(D){
       g.add(new THREE.Points(geo,new THREE.PointsMaterial({color:parseInt(L.color.replace('#',''),16), size:L.size||3, sizeAttenuation:false}))); }
     (L.lines||[]).forEach(w=>{ const geo=new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(w,3)); g.add(new THREE.Line(geo,new THREE.LineBasicMaterial({color:parseInt(L.color.replace('#',''),16)}))); });
   });
+  addFenceLabels(D);
   scene.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
   const box = document.getElementById('layers');
   Object.keys(groups).forEach(k=>{
@@ -1202,6 +1231,83 @@ function build(D){
   });
 }
 
+// labels: anchor in model coordinates (x east, y up, z = minus north), tied to a layer so they hide with it
+const LABELS = [
+  {t:'Livestock gate', p:[15.2,14.8,-52.9], g:'feat_gate', pri:1, feat:429},
+  {t:'Wire gate', p:[58.7,12.4,43.4], g:'feat_gate', pri:1, feat:405},
+  {t:'Fence break', p:[21.0,16.8,7.0], g:'feat_gap', pri:1, feat:413},
+  {t:'Fence break', p:[20.7,16.1,-5.5], g:'feat_gap', pri:1, feat:423}
+];
+const lblBox = document.getElementById('labels'); const lblOn = document.getElementById('lblon');
+const lblEls = [];
+let INFO = null;
+function addLabel(L){ const d=document.createElement('div'); d.className='lbl'; d.textContent=L.t; lblBox.appendChild(d); lblEls.push({L,d,v:new THREE.Vector3()});
+  d.addEventListener('click',()=>showCard(L)); }
+const card=document.getElementById('card');
+document.getElementById('cardx').addEventListener('click',()=>{ card.style.display='none'; });
+function showCard(L){
+  if(!INFO) return; let title='', rows=[], photo='', src='', note='';
+  if(L.fence){ const f=INFO.fences[L.fence]; if(!f) return; title='Fence '+f.id+': '+f.type; photo=f.photo; src='Source: Fences layer, June 2026 site visits.';
+    rows=[['Fence ID',f.id],['Type',f.type],['Material',f.material],['Material type',f.material_type],['Wire count',f.wire_count],['Wire heights (in)',f.wire_heights_in],['Fence height (in)',f.height_in],['Condition',f.condition],['Debris',f.debris],['Comments',f.comments],['Mapped length (m)',f.length_m]]; }
+  else if(L.feat){ const f=INFO.features.find(q=>q.fid===L.feat); if(!f) return; title=(f.kind==='Gate'?f.type:'Fence gap or break'); photo=f.photo; src='Source: Features and site photos layer, June 2026 site visits.';
+    rows=[['Feature ID',f.fid],['Recorded as',f.kind],['Type',f.type]];
+    if(f.kind==='Gate') note=' Gate size and look in the model are estimated from the site photo.'; else note=' The orange ring in the model is a ground marker.'; }
+  document.getElementById('cardt').textContent=title;
+  const img=document.getElementById('cardimg'); if(photo){ img.src=photo; img.style.display='block'; } else img.style.display='none';
+  document.getElementById('cardtab').innerHTML=rows.filter(r=>r[1]!==''&&r[1]!==undefined).map(r=>'<tr><td>'+r[0]+'</td><td>'+String(r[1]).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</td></tr>').join('');
+  document.getElementById('cardsrc').textContent=src+note; card.style.display='block';
+}
+LABELS.forEach(addLabel);
+// one label per fence: the six strands of each barbed fence are one group, woven wire fences are listed by strand
+function addFenceLabels(D){
+  const mid = w => { const k=Math.floor(w.length/3/2)*3; return [w[k], w[k+1]+1.3, w[k+2]]; };
+  const B = D.wires.barbed, W = D.wires.woven;
+  const gm = (INFO&&INFO.groups)||{}, fi = (INFO&&INFO.fences)||{};
+  const nm = id => { const f=fi[id]; return f ? 'Fence '+id+': '+f.type : null; };
+  for (let g=0; g*6<B.length; g++){ const id=gm['B'+g]; addLabel({t:nm(id)||'Barbed wire fence', p:mid(B[g*6+2]), g:'barbed', pri:2, fence:id}); }
+  [[0],[1,2,3],[4,5,6]].forEach((ix,k)=>{ if(ix[ix.length-1]<W.length){ const id=gm['W'+k]; addLabel({t:nm(id)||'Woven wire fence', p:mid(W[ix[Math.floor(ix.length/2)]]), g:'woven', pri:2, fence:id}); } });
+}
+// true when ground between the camera and the label's anchor rises above the line of sight
+const _c=new THREE.Vector3(), _a=new THREE.Vector3();
+function terrainH(x,z){
+  const n=TER.n,R=TER.R; let fi=x+R, fj=R-z;
+  if(fi<0||fj<0||fi>n-1||fj>n-1) return -1e9;
+  const i=Math.min(Math.floor(fi),n-2), j=Math.min(Math.floor(fj),n-2), u=fi-i, v=fj-j, h=TER.h;
+  return (h[j*n+i]*(1-u)+h[j*n+i+1]*u)*(1-v)+(h[(j+1)*n+i]*(1-u)+h[(j+1)*n+i+1]*u)*v;
+}
+function hiddenByGround(anchorLocal){
+  if(!TER) return false;
+  _c.copy(camera.position); world.worldToLocal(_c); _a.set(...anchorLocal);
+  const steps=48;
+  for(let k=1;k<steps;k++){ const t=k/steps;
+    const x=_c.x+(_a.x-_c.x)*t, y=_c.y+(_a.y-_c.y)*t, z=_c.z+(_a.z-_c.z)*t;
+    if(y < terrainH(x,z)-0.15) return true; }
+  return false;
+}
+function updateLabels(){
+  const w=lblBox.clientWidth,h=lblBox.clientHeight, ct=camera.position, taken=[];
+  // nearest labels get placed first; a label that would cover one already placed is hidden until the view changes
+  const items=[];
+  lblEls.forEach(o=>{
+    const grp=groups[o.L.g]; let show=lblOn.checked && (!grp || grp.g.visible);
+    if(show){
+      o.v.set(...o.L.p); world.localToWorld(o.v);
+      o.dist=o.v.distanceTo(ct); o.v.project(camera);
+      if(o.v.z>1 || Math.abs(o.v.x)>1.05 || Math.abs(o.v.y)>1.05 || o.dist>420 || hiddenByGround(o.L.p)) show=false;
+    }
+    if(show) items.push(o); else o.d.style.display='none';
+  });
+  items.sort((a,b)=>((a.L.pri||0)-(b.L.pri||0)) || (a.dist-b.dist)).forEach(o=>{
+    const x=(o.v.x*.5+.5)*w, y=(-o.v.y*.5+.5)*h - 10;
+    o.d.style.display='block';
+    const bw=o.d.offsetWidth, bh=o.d.offsetHeight;
+    const r={l:x-bw/2-3, r:x+bw/2+3, t:y-bh-3, b:y+3};
+    const hit=taken.some(q=>r.l<q.r && r.r>q.l && r.t<q.b && r.b>q.t);
+    if(hit){ o.d.style.display='none'; return; }
+    taken.push(r);
+    o.d.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-100%)';
+  });
+}
 const VIEWS = {
   oblique:{p:[-105,100,115], t:[12,14,-22]},
   top:{p:[12,330,-21.9], t:[12,14,-22]},
@@ -1217,7 +1323,7 @@ document.querySelectorAll('button[data-v]').forEach(b=>b.addEventListener('click
 document.getElementById('spin').addEventListener('change',e=>{ controls.autoRotate = e.target.checked; controls.autoRotateSpeed = 0.8; });
 document.getElementById('vx').addEventListener('input',e=>{ const s=parseFloat(e.target.value); world.scale.y=s; document.getElementById('vxl').textContent = s.toFixed(1)+' times'+(s===1?' (true scale)':' (exaggerated)'); });
 
-function resize(){ const w=window.innerWidth,h=window.innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+function resize(){ const st=document.getElementById('stage'); const w=st.clientWidth,h=st.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
 window.addEventListener('resize',resize); resize();
 camera.position.set(...VIEWS.oblique.p); controls.target.set(...VIEWS.oblique.t);
 function loop(now){
@@ -1226,9 +1332,9 @@ function loop(now){
   if(anim){ let k=Math.max(0,Math.min(1,(now-anim.t0)/anim.dur)); if(!isFinite(k)) k=1; k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
     camera.position.lerpVectors(anim.p0,anim.p1,k); controls.target.lerpVectors(anim.t0v,anim.t1,k); if(k>=1) anim=null; }
   if(!isFinite(camera.position.x+camera.position.y+camera.position.z)){ camera.position.set(...VIEWS.oblique.p); controls.target.set(...VIEWS.oblique.t); anim=null; }
-  controls.update(); renderer.render(scene,camera);
+  controls.update(); renderer.render(scene,camera); updateLabels();
 }
-fetch('data.json').then(r=>{ if(!r.ok) throw new Error('data'); return r.json(); }).then(D=>{ build(D); msg.style.display='none'; window.__ready = true; requestAnimationFrame(loop); })
+fetch('info.json').then(r=>r.ok?r.json():null).catch(()=>null).then(I=>{ INFO=I; return fetch('data.json'); }).then(r=>{ if(!r.ok) throw new Error('data'); return r.json(); }).then(D=>{ build(D); msg.style.display='none'; window.__ready = true; requestAnimationFrame(loop); })
   .catch(e=>{ msg.textContent='The model data did not load.'; });
 })();
 </script>
