@@ -46,7 +46,7 @@
 <body>
 <div id="stage"><canvas id="c"></canvas>
 <div id="labels"></div>
-<div id="card"><button class="x" id="cardx" aria-label="Close">×</button><h3 id="cardt"></h3><img id="cardimg" alt=""><table id="cardtab"></table><div class="src" id="cardsrc"></div></div>
+<div id="card"><button class="x" id="cardx" aria-label="Close">×</button><h3 id="cardt"></h3><img id="cardimg" alt=""><table id="cardtab"></table><div class="src" id="cardsrc"></div><button id="cardgo" style="display:none;margin-top:8px;width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font:inherit">View from here</button></div>
 <div id="msg">Loading model…</div></div>
 <div class="panel" id="panel">
   <div class="col1">
@@ -1219,8 +1219,10 @@ function build(D){
       g.add(new THREE.Points(geo,new THREE.PointsMaterial({color:parseInt(L.color.replace('#',''),16), size:L.size||3, sizeAttenuation:false}))); }
     (L.lines||[]).forEach(w=>{ const geo=new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(w,3)); g.add(new THREE.Line(geo,new THREE.LineBasicMaterial({color:parseInt(L.color.replace('#',''),16)}))); });
   });
+  addPhotoMarkers();
   addFenceLabels(D);
   scene.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
+  if(groups.photos) groups.photos.g.traverse(o=>{ o.castShadow=false; o.receiveShadow=false; });
   const box = document.getElementById('layers');
   Object.keys(groups).forEach(k=>{
     const r = groups[k]; const lab = document.createElement('label');
@@ -1249,14 +1251,48 @@ function showCard(L){
   if(!INFO) return; let title='', rows=[], photo='', src='', note='';
   if(L.fence){ const f=INFO.fences[L.fence]; if(!f) return; title='Fence '+f.id+': '+f.type; photo=f.photo; src='Source: Fences layer, June 2026 site visits.';
     rows=[['Fence ID',f.id],['Type',f.type],['Material',f.material],['Material type',f.material_type],['Wire count',f.wire_count],['Wire heights (in)',f.wire_heights_in],['Fence height (in)',f.height_in],['Condition',f.condition],['Debris',f.debris],['Comments',f.comments],['Mapped length (m)',f.length_m]]; }
+  else if(L.photo){ const P=PHOTOS[L.photo]; if(!P) return; title=''; photo=P.photo; src=''; rows=[]; note=''; }
   else if(L.feat){ const f=INFO.features.find(q=>q.fid===L.feat); if(!f) return; title=(f.kind==='Gate'?f.type:'Fence gap or break'); photo=f.photo; src='Source: Features and site photos layer, June 2026 site visits.';
     rows=[['Feature ID',f.fid],['Recorded as',f.kind],['Type',f.type]];
     if(f.kind==='Gate') note=' Gate size and look in the model are estimated from the site photo.'; else note=' The orange ring in the model is a ground marker.'; }
-  document.getElementById('cardt').textContent=title;
+  document.getElementById('cardt').textContent=title; const go=document.getElementById('cardgo'); go.style.display=L.photo?'block':'none'; card.dataset.photo=L.photo||'';
   const img=document.getElementById('cardimg'); if(photo){ img.src=photo; img.style.display='block'; } else img.style.display='none';
   document.getElementById('cardtab').innerHTML=rows.filter(r=>r[1]!==''&&r[1]!==undefined).map(r=>'<tr><td>'+r[0]+'</td><td>'+String(r[1]).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</td></tr>').join('');
   document.getElementById('cardsrc').textContent=src+note; card.style.display='block';
 }
+
+// site photos: marker at the camera position, arrow along the direction the photo was taken, label and card
+const PHOTOS = {}, HITS = [];
+function addPhotoMarkers(){
+  const list=(INFO&&INFO.photos)||[]; if(!list.length) return;
+  const gp = mk('photos','Site photos',0xd62828,true);
+  list.forEach(P=>{
+    const y=terrainH(P.x,P.z), col=0xd62828, th=P.dir*Math.PI/180, dx=Math.sin(th), dz=-Math.cos(th);
+    P.eye=[P.x,y+1.6,P.z]; PHOTOS[P.id]=P; const gr=new THREE.Group(); gp.add(gr); P.grp=gr;
+    const mat=()=>new THREE.MeshBasicMaterial({color:col});
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,1.6,6),mat()); pole.position.set(P.x,y+.8,P.z); gr.add(pole);
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(.65,12,10),mat()); ball.position.set(P.x,y+1.7,P.z); gr.add(ball);
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(.45,1.6,10),mat());
+    cone.position.set(P.x+dx*2.2,y+1.7,P.z+dz*2.2); cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx,0,dz)); gr.add(cone);
+    const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.Float32BufferAttribute([P.x,y+1.7,P.z,P.x+dx*1.4,y+1.7,P.z+dz*1.4],3)); gr.add(new THREE.Line(lg,new THREE.LineBasicMaterial({color:col})));
+    const hit=new THREE.Mesh(new THREE.SphereGeometry(2.4,8,6),new THREE.MeshBasicMaterial({visible:false})); hit.position.set(P.x,y+1.5,P.z); hit.userData.photo=P.id; gr.add(hit); HITS.push(hit);
+  });
+}
+{ const rc=new THREE.Raycaster(), m=new THREE.Vector2(); let dn=null;
+  renderer.domElement.addEventListener('pointerdown',e=>{ dn=[e.clientX,e.clientY]; });
+  renderer.domElement.addEventListener('pointerup',e=>{
+    if(!dn || Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5) return; dn=null;
+    const r=renderer.domElement.getBoundingClientRect(); m.set((e.clientX-r.left)/r.width*2-1, -((e.clientY-r.top)/r.height*2-1)); rc.setFromCamera(m,camera);
+    const vis=HITS.filter(h=>h.parent&&h.parent.visible&&h.parent.parent.visible); const hit=rc.intersectObjects(vis,false)[0];
+    if(hit) showCard({photo:hit.object.userData.photo});
+  });
+  renderer.domElement.addEventListener('pointermove',e=>{ const r=renderer.domElement.getBoundingClientRect(); m.set((e.clientX-r.left)/r.width*2-1, -((e.clientY-r.top)/r.height*2-1)); rc.setFromCamera(m,camera);
+    const vis=HITS.filter(h=>h.parent&&h.parent.visible&&h.parent.parent.visible); renderer.domElement.style.cursor=rc.intersectObjects(vis,false).length?'pointer':''; }); }
+document.getElementById('cardgo').addEventListener('click',()=>{
+  const P=PHOTOS[card.dataset.photo]; if(!P) return; const th=P.dir*Math.PI/180, dx=Math.sin(th), dz=-Math.cos(th);
+  const e=new THREE.Vector3(...P.eye), t=new THREE.Vector3(P.eye[0]+dx*30,P.eye[1]-1.5,P.eye[2]+dz*30); world.localToWorld(e); world.localToWorld(t);
+  anim={t0:performance.now(),dur:1100,p0:camera.position.clone(),t0v:controls.target.clone(),p1:e,t1:t};
+});
 LABELS.forEach(addLabel);
 // one label per fence: the six strands of each barbed fence are one group, woven wire fences are listed by strand
 function addFenceLabels(D){
@@ -1285,6 +1321,7 @@ function hiddenByGround(anchorLocal){
   return false;
 }
 function updateLabels(){
+  Object.values(PHOTOS).forEach(P=>{ if(P.grp) P.grp.visible = camera.position.distanceTo(world.localToWorld(new THREE.Vector3(...P.eye))) > 7; });
   const w=lblBox.clientWidth,h=lblBox.clientHeight, ct=camera.position, taken=[];
   // nearest labels get placed first; a label that would cover one already placed is hidden until the view changes
   const items=[];
